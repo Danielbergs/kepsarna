@@ -15,7 +15,7 @@
 | ID | Komponentnamn | Roll / Tjänst | OS / Mjukvara | IP-adress | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | SRV-01 | [Srv-01-Lnx] | Webbserver och fildelning | Ubuntu 25.04, Nginx, Samba | [192.168.50.50] | I drift i labbmiljön |
-| SRV-02 | [Srv-02-Win] | Active Directory och identitetshantering | Windows Server etc etc lägg in | Ej fastställd | Planerad |
+| SRV-02 | [Srv-02-Win] | Domänkontrollant, AD DS och DNS | Windows Server 2025 Standard Evaluation (Desktop Experience) | [192.168.50.100] | I drift i labbmiljön |
 | CLI-01 | [CLI-01-Win] | Test av webbserver | Windows | [192.168.50.24] | Används för test |
 
 ---
@@ -26,7 +26,8 @@
 En virtuell maskin skapades i Oracle VirtualBox och Ubuntu 25.04 Desktop installerades. Därefter installerades Nginx för att driftsätta en webbsida och Samba för att möjliggöra fildelning.
 
 ### 2.2 SRV-02 - Windows Server
-Dokumenteras när Windows servern installeras.
+Windows Server 2025 Standard Evaluation installerades i Oracle VirtualBox med Desktop Experience och UEFI aktiverat. Servern ska konfigureras med AD DS och DNS för central hantering av användare och identiteter.
+
 
 ### 2.3 CLI-01 - Windows-klient
 En virtuell maskin med Windows 11 installerades i Oracle VirtualBox för att simulera en klientdator. Klienten anslöts till samma NAT Network som Linux-servern för att testa kommunikationen mellan enheterna.
@@ -45,10 +46,12 @@ Nginx installerades på Ubuntu-servern SRV-01 för att kunna driftsätta en webb
 Samba installerades på Ubuntu-servern SRV-01 för att möjliggöra fildelning mellan Linux och Windows. Katalogen /srv/samba/share skapades som grund för den delade lagringsytan. Den fortsatta konfigurationen av delade mappar, användargrupper och behörigheter dokumenteras i del 02.
 Tjänstens status kontrollerades med systemctl status smbd. Resultatet visade att Samba-tjänsten var aktiv och körde: 
 
-![Samba-Status](Bilder/Sambakonfiguration.png)
+![Samba Status](Bilder/Sambakonfiguration.png)
 
+### 3.3 Active Directory Domain Services (AD DS)
+Active Directory Domain Services installerades och domänen chaslab.local skapades för central hantering av användare och datorer. Domänen verifierades via verktyget Active Directory Users and Computers.
 
-
+![Active Directory Users and Computers](Bilder/ServerManagersrv02.png)
 
 
 ---
