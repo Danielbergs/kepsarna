@@ -1,6 +1,6 @@
 # Backup & Katastrofåterställning (Disaster Recovery)
 **Projekt:** Skämt & Sido Transport AB  
-**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering
+**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering   
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
 **Senast verifierad:** 2026-10-26  
 **Ansvarig tekniker:** Blossom Davis  
@@ -28,7 +28,8 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS | **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS |
+| **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS |
+| **Windows (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS |
 
 
 ---
