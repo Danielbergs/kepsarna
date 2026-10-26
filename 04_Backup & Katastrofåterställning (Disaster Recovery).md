@@ -1,10 +1,10 @@
-# Innehåll: Rutiner och konfigurationer för säkerhetskopiering & verifiering
-
 # Backup & Katastrofåterställning (Disaster Recovery)
 **Projekt:** Skämt & Sido Transport AB  
+**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
 **Senast verifierad:** 2026-10-26  
 **Ansvarig tekniker:** Blossom Davis  
+
 
 ---
 
@@ -12,7 +12,13 @@
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
-[[CONTENT]] 
+RPO (Recovery Point Objective): Acceptabel dataförlust - max h
+Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
+
+RTO (Recovery Time Objective): Acceptabel nertid - h
+Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
+
+Lagringskrav: Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
 
 ---
 
@@ -29,4 +35,6 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 
 ## 3. Automatiserad Backuprutin (Linux-skript)
 
-Skriptet har placerats i `scripts/namn.sh` och exekveras via Cron (`conf`):
+Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`). 
+
+Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. detta loggas i /var/log/. 
