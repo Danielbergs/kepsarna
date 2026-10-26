@@ -12,13 +12,13 @@
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
-RPO (Recovery Point Objective): Acceptabel dataförlust - max h
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h
 Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
 
-RTO (Recovery Time Objective): Acceptabel nertid - h
+**RTO (Recovery Time Objective):** Acceptabel nertid - h
 Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
 
-Lagringskrav: Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
+**Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
 
 ---
 
