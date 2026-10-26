@@ -28,7 +28,7 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS |
+| **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS | **Linux (`SST-LNX01`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (kl 02:00), Full varje söndag | Dedicated Backup Storage / Remote NAS |
 
 
 ---
