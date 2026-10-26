@@ -1,11 +1,10 @@
-## docs/04-backup-disaster-recovery.md #########################
 # Innehåll: Rutiner och konfigurationer för säkerhetskopiering & verifiering
 
 # Backup & Katastrofåterställning (Disaster Recovery)
 **Projekt:** Skämt & Sido Transport AB  
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-10-15  
-**Ansvarig tekniker:** [Student D]  
+**Senast verifierad:** 2026-10-26  
+**Ansvarig tekniker:** Blossom Davis  
 
 ---
 
