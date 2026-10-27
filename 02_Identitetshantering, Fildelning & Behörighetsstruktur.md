@@ -11,6 +11,7 @@ Huvudmappen för fildelningen är placerad på `/srv/samba/share/sst` och inneh�
 * **Ledning**
 * **Lager**
 * **Konsult**
+* **IT**
 * **Gemensam**
 
 ## 2. Behörighetsmatris
