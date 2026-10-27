@@ -1,4 +1,4 @@
-# Samba-struktur och behörigheter för Skämt & Sido Transport AB
+# Identitetshantering, Fildelning & Behörighetsstruktur.
 
 ## Syfte
 Syftet med detta upplägg är att säkerställa att varje avdelning enbart ska komma åt sina egna avdelningsfiler. Om något material behöver delas med samtliga anställda, ska det i stället placeras i den gemensamma katalogen.
