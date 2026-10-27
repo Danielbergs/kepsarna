@@ -17,7 +17,7 @@ Huvudmappen för fildelningen är placerad på `/srv/samba/share/sst` och inneh�
 
 | Avdelning / Grupp | Egen avdelningskatalog | Övriga avdelningskataloger | Gemensam katalog | 
 | ----- | ----- | ----- | ----- | 
-| **IT** (`IT_Bert`) | Läsa / Skriva | Läsa / Skriva | Läsa / Skriva | 
+| **IT** (`Via ACL`) | Läsa / Skriva | Läsa / Skriva | Läsa / Skriva | 
 | **Ekonomi** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
 | **Ledning** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
 | **Lager** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
@@ -27,4 +27,4 @@ Huvudmappen för fildelningen är placerad på `/srv/samba/share/sst` och inneh�
 
 * **SGID (2770):** Tillämpat på avdelningsmapparna för att säkerställa att nya filer automatiskt ärver rätt gruppägarskap och att utomstående stängs ute.
 * **Grundbehörigheter:** Används för att kontrollera läs-, skriv- och exekveringsrättigheter på rätt nivåer.
-* **IT-åtkomst:** IT-användaren (`IT_Bert`) är tillagd i samtliga avdelningsgrupper för att garantera fullständig administrativ åtkomst vid felsökning och support.
+* **ACL (Access Control Lists)** Ger IT-gruppen fulla rättigheter i varje avdelningsmapp, både på befintliga och framtida filer.
