@@ -12,10 +12,10 @@
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
-**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h   
 Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
 
-**RTO (Recovery Time Objective):** Acceptabel nertid - h
+**RTO (Recovery Time Objective):** Acceptabel nertid - h   
 Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
 
 **Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
@@ -38,11 +38,11 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 
 Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`). 
 
-Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. detta loggas i /var/log/. 
+Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. Detta loggas i /var/log/...
 
 
 ## 4. Testning och verifiering
-Sista fredagen varje vecka packas Windows och Linux-backupen upp i en testmiljö eller startas en kopia för att säkerställa att backupen går faktiskt att använda.  
+Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.  
 
 
 
