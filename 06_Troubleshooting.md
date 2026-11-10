@@ -1,13 +1,14 @@
-# Innehåll: Systematisk felsökningslogg
+# Systematisk felsökningslogg
 
-# Systematisk Felsökningslogg & Metodik
-**Projekt:** Skämt & Sido Transport AB   
+## Systematisk Felsökningslogg & Metodik
+
+**Projekt:** Skämt & Sido Transport AB
 **Senast uppdaterad:** 2026-11-04  
-**Ansvariga:** Blossom Davis 
+**Ansvariga:** Blossom Davis
 
 ---
 
-## 1. Felsökningsmetodik (Standard Process)
+## 1. Felsökningsmetodik
 
 När driftstörningar eller installationsfel uppstår tillämpas följande systematiska arbetsflöde:
 
@@ -21,6 +22,8 @@ När driftstörningar eller installationsfel uppstår tillämpas följande syste
 5. **Dokumentera & Åtgärda:** Implementera lösning, verifiera drift och dokumentera i denna logg.
 
 * **Lösning:** Adderade regeln i UFW för lokala undernätet:
-  ```bash
+
+```
+
 
 

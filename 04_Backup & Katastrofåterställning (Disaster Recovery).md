@@ -8,9 +8,20 @@
 
 ---
 
-## 1. Målsättning & Återställningskrav (RPO / RTO)
+## 1. Målvärden & Återställningskrav (RPO / RTO)
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
+
+Tabell 
+
+| Prioritet | System/Tjänst | RTO (Downtime) |
+| :--- | :--- | :--- |
+| Kritiskt | Affärssystem/databas | < ? tim |
+| Hög | E-post & identitet | < ? tim |
+| Hög | Fildelning/dokument | < ? tim | 
+| Medium | Intranät | < ? tim |
+
+
 
 **RPO (Recovery Point Objective):** Acceptabel dataförlust - max h   
 Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
