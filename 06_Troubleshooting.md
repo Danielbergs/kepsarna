@@ -14,6 +14,8 @@ När driftstörningar eller installationsfel uppstår tillämpas följande syste
 
 1. **Verifiera symtom:** Identifiera exakt vad som inte fungerar (gissa inte).
 2. **Logganalys:** Kontrollera system- och tjänsteloggar (`bash`).
+Loggar att kolla: 
+
 3. **Kontroller:**
    * **IP-address:** Kontrollera IP, route och länktillstånd (`bash`).
    * **Transport** Verifiera att tjänsten lyssnar på rätt port (`bash`).
@@ -23,7 +25,12 @@ När driftstörningar eller installationsfel uppstår tillämpas följande syste
 
 * **Lösning:** Adderade regeln i UFW för lokala undernätet:
 
-```
+``` 
+
+### Checklista
+
+- [x] ifylld ruta
+- [ ] inte ifylld ruta
 
 
 
