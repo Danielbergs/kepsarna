@@ -47,3 +47,44 @@ Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller
 
 
 ### Återställningsprocedur????
+
+
+# Sammanfatta nedan
+Övning 2 - Genomföra och verifiera återställning i VM
+
+Mål: Praktiskt skapa en säkerhetskopia av en viktig katalog på din Ubuntu VM, simulera en dataförlust genom att radera katalogen, samt genomföra och verifiera återställningen enligt en strukturerad rutin (kursmål 10 och 12).
+
+Huvudmoment och instruktioner
+
+    Skapa testdata
+
+        Skapa en eller flera kataloger, tex /home/student/viktig_data/ och lägg till tre testfiler med textinnehåll.
+
+    Genomför säkerhetskopiering (tar eller rsync)
+
+        Skapa ett komprimerat arkiv av katalogen och spara det på vår separata backup-disk (/mnt/backup/)
+
+        sudo tar -cvzf /mnt/backup/viktig_data_$(date +%Y%m%m).tar.gz /home/student/viktig_data/
+
+    Simulera incident (Dataförlust)
+
+        Radera ursprungskatalogen permanent:
+
+        rm -rf /home/student/viktig_data/
+
+    Återställ data & Verifiera integritet
+
+        Återställ arkivet till sin ursprungliga plats.
+
+        Verifiera att alla tre filer finns kvar och att innehållet i dem stämmer överens med originalfilerna.
+
+    Dokumentera rutinen
+    Dokumentera den tekniska rutinen för backup och återställning så att arbetet kan utföras på samma sätt varje gång.
+
+    Hur gör man för att utföra backup? vad används för typ av filnamn? vart ska backups sparas?  
+
+    Beskriv kort vem i verksamheten som ansvarar för rutinen (vilken avdelning ansvarar att backups görs och att de fungerar?)
+
+    Hur ofta kontrolleras backupen? var dokumentationen ska finnas?
+
+    Skriv en enkel instruktion för återställning från arkivet (din backupade fil.tar.gz), till exempel i 3–5 steg.
