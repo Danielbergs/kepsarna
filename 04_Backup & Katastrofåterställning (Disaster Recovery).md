@@ -1,18 +1,22 @@
 # Backup & Katastrofåterställning (Disaster Recovery)
 **Projekt:** Skämt & Sido Transport AB  
-**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering   
+**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-10-26  
+**Senast verifierad:** 2026-11-12  
 **Ansvarig tekniker:** Blossom Davis  
-
 
 ---
 
-## 1. Målvärden & Återställningskrav (RPO / RTO)
+# Backup specifikation
+* Vad säkerhetskopieras (system, filer och konfigurationer)?
+* Hur ofta och vilken typ (fullständig/inkrementell/differentiell)?
+* Var lagras kopiorna (lokalt, moln, offline) och hur länge sparas de (gallring/retention)?
+* Hur ofta säkerställs det att backupen fungerar?
+
+
+## 1. Målvärden & Återställningskrav 
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
-
-Tabell 
 
 | Prioritet | System/Tjänst | RTO (Downtime) |
 | :--- | :--- | :--- |
@@ -22,14 +26,13 @@ Tabell
 | Medium | Intranät | < ? tim |
 
 
-
 **RPO (Recovery Point Objective):** Acceptabel dataförlust - max h   
-Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
+Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle. 
 
 **RTO (Recovery Time Objective):** Acceptabel nertid - h   
 Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
 
-**Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
+**Lagringskrav:** Backuper sparas i X dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
 
 ---
 
@@ -42,6 +45,7 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 | **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 | **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 
+### Schemaläggning
 
 ---
 
@@ -57,4 +61,43 @@ Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller
 
 
 
-### Återställningsprocedur????
+### Återställningsprocedur
+Förberedelser: 
+- Kontrollera att du har administratörsbehörighet till backup-systemet eller är medlem i gruppen Backup Operators.
+- Kontrollera att backupdisken/nätverksdelningen där säkerhetskopian finns är ansluten ocg tillgänglig. 
+- Kontrollera att det finns tillräckligt med lagringsutrymme på målytan dit filerna ska återställas. 
+
+##### 1. Identifiera och lokalisera backup
+- Logga in i Windows Server maskinen.
+- Öppna Server Manager --> sedan Tools --> och välj Windows Sevrer Backup. 
+- KLicka på Recover under *Actions* för att starta återställningsproceduren. 
+- Välj rätt server eller *"A backup is stored on antoher loction"* och klicka på next. 
+
+**Verifikation:** Guiden visar en kalender med datum och tillgängliga säkerhetskopior med fetmarkering. 
+
+##### 2. Välj återställningsmål
+ Leta rätt på den berörda filen, mappen eller databasen. - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod.
+
+- Markera filerna, mapparna och databaser som ska återskapas. 
+- Välj att återställa till en alternativ plats () istället för att skriva över allt på en gång.
+**Verifikation:** 
+
+
+##### 3. Genomför återställningen
+- Starta återställningen och följ förloppet i gränssnittet.
+- Invänta bekräftelse på at jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
+
+**Verifikation:** 
+
+
+##### 4. Verifiera och flytta till produktion
+- Öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.
+- Meddela eventuella berörda användare att filerna nu läggs tillbaka. 
+- Kopiera (eller flytta) den verifierade datan från den tillfälliga mappen till sin ordinarie plats i produktionsmiljön. 
+
+**Verifikation:** 
+
+##### 5. Städa upp och dokumentera
+- Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. Dokumentera återställningen i driftloggen eller ärendehanteringssytemet. Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
+
+**Verifikation:** 
