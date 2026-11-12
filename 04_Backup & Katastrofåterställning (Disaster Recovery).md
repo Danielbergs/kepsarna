@@ -13,8 +13,7 @@
 * Var lagras kopiorna (lokalt, moln, offline) och hur länge sparas de (gallring/retention)?
 * Hur ofta säkerställs det att backupen fungerar?
 
-
-## 1. Målvärden & Återställningskrav 
+## 1. Målvärden & Återställningskrav
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
@@ -22,17 +21,16 @@ För att säkra affärskritiska transportdata, personalregister och konfiguratio
 | :--- | :--- | :--- |
 | Kritiskt | Affärssystem/databas | < ? tim |
 | Hög | E-post & identitet | < ? tim |
-| Hög | Fildelning/dokument | < ? tim | 
+| Hög | Fildelning/dokument | < ? tim |
 | Medium | Intranät | < ? tim |
 
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h
+Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle.
 
-**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h   
-Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle. 
+**RTO (Recovery Time Objective):** Acceptabel nertid - h
+Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag.
 
-**RTO (Recovery Time Objective):** Acceptabel nertid - h   
-Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
-
-**Lagringskrav:** Backuper sparas i X dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
+**Lagringskrav:** Backuper sparas i X dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
 
 ---
 
@@ -80,6 +78,7 @@ Förberedelser:
 
 - Markera filerna, mapparna och databaser som ska återskapas. 
 - Välj att återställa till en alternativ plats () istället för att skriva över allt på en gång.
+
 **Verifikation:** 
 
 
