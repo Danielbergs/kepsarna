@@ -49,23 +49,24 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 
 ## 3. Automatiserad Backuprutin (Linux-skript)
 
-Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`). 
+Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`).
 
 Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. Detta loggas i /var/log/...
 
-
 ## 4. Testning och verifiering
+
 Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.  
 
+### Återställningsprocedur (Runbook)
 
+Förberedelser:
 
-### Återställningsprocedur
-Förberedelser: 
 - Kontrollera att du har administratörsbehörighet till backup-systemet eller är medlem i gruppen Backup Operators.
 - Kontrollera att backupdisken/nätverksdelningen där säkerhetskopian finns är ansluten ocg tillgänglig. 
 - Kontrollera att det finns tillräckligt med lagringsutrymme på målytan dit filerna ska återställas. 
 
 ##### 1. Identifiera och lokalisera backup
+
 - Logga in i Windows Server maskinen.
 - Öppna Server Manager --> sedan Tools --> och välj Windows Sevrer Backup. 
 - KLicka på Recover under *Actions* för att starta återställningsproceduren. 
@@ -74,29 +75,37 @@ Förberedelser:
 **Verifikation:** Guiden visar en kalender med datum och tillgängliga säkerhetskopior med fetmarkering. 
 
 ##### 2. Välj återställningsmål
- Leta rätt på den berörda filen, mappen eller databasen. - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod.
 
+- Leta rätt på den berörda filen, mappen eller databasen.
+ - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod.
 - Markera filerna, mapparna och databaser som ska återskapas. 
-- Välj att återställa till en alternativ plats () istället för att skriva över allt på en gång.
-
-**Verifikation:** 
 
 
 ##### 3. Genomför återställningen
+
+- Välj att återställa till en alternativ plats.
 - Starta återställningen och följ förloppet i gränssnittet.
 - Invänta bekräftelse på at jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
 
-**Verifikation:** 
-
-
 ##### 4. Verifiera och flytta till produktion
+
 - Öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.
 - Meddela eventuella berörda användare att filerna nu läggs tillbaka. 
 - Kopiera (eller flytta) den verifierade datan från den tillfälliga mappen till sin ordinarie plats i produktionsmiljön. 
 
-**Verifikation:** 
-
 ##### 5. Städa upp och dokumentera
+
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. Dokumentera återställningen i driftloggen eller ärendehanteringssytemet. Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
 
-**Verifikation:** 
+
+
+### Alternativ runbook (procedur)
+
+1. Besluta om start: bedöm skada/incident och kontakta relevanta intressenter. 
+2. Förbered den nya miljön: Starta isolerad miljö och kontrollera nätverk och behörigheter.
+3. Välj backup: Hitta den senast godkända och verifierade säkerhetskopian.
+4. Återställ data: Läs tillbaka filer mm från samma tidpunkt. 
+5. Starta systemet: Dra igång server, applikationer, certifikat och kopplingar. 
+6. Testa miljön: Kontrollera att kärnfunktioner fungerar. 
+7. Öppna tjänsten: Släpp in resten av verksamheten och informera om begränsningar. 
+8. Stäm av manuellt arbete: Lägg in uppgifter som registrerats manuellt under avbrottet. 
