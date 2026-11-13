@@ -1,9 +1,8 @@
 # Systematisk felsökningslogg
 
-## Systematisk Felsökningslogg & Metodik
-
-**Projekt:** Skämt & Sido Transport AB
-**Senast uppdaterad:** 2026-11-04  
+---
+**Projekt:** Skämt & Sido Transport AB   
+**Senast uppdaterad:** 2026-11-13  
 **Ansvariga:** Blossom Davis
 
 ---
@@ -12,20 +11,26 @@
 
 När driftstörningar eller installationsfel uppstår tillämpas följande systematiska arbetsflöde:
 
-1. **Verifiera symtom:** Identifiera exakt vad som inte fungerar (gissa inte).
-2. **Logganalys:** Kontrollera system- och tjänsteloggar (`bash`).
-Loggar att kolla: 
+1. **Verifiera symtom:** Identifiera exakt vad som inte fungerar (gissa inte). Formulera problemet i en mening.
+2. **Logganalys:** Kontrollera system- och tjänsteloggar.
+
+**Loggar att kolla:**
+**Windows** - Win + R --> eventvwr.msc
+Du hittar system, program, säkerhet och konfigurationer.
+
+**Linux** - systemd men även /var/log/
+Kommandot `journalctl -xe` eller `journalctl -p err` visar de senaste felen.  
 
 3. **Kontroller:**
-   * **IP-address:** Kontrollera IP, route och länktillstånd (`bash`).
-   * **Transport** Verifiera att tjänsten lyssnar på rätt port (`bash`).
-   * **DNS** Testa namnuppslagning och applikationssvar (`bash`).
-4. **Brandväggsanalys:** Verifiera att paket inte spärras i brandväggen (`bash`).
-5. **Dokumentera & Åtgärda:** Implementera lösning, verifiera drift och dokumentera i denna logg.
+   * **IP-address:** Kontrollera IP, route och länktillstånd.
+   * **Transport** Verifiera att tjänsten lyssnar på rätt port.
+   * **DNS** Testa namnuppslagning och applikationssvar.
 
-* **Lösning:** Adderade regeln i UFW för lokala undernätet:
+4. **Brandväggsanalys:** Verifiera att paket inte spärras i brandväggen.
 
-``` 
+5. **Felsökning med hjälp av AI:**
+
+6. **Dokumentera & Åtgärda:** Implementera lösning, verifiera drift och dokumentera.
 
 ### Checklista
 

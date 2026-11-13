@@ -1,13 +1,15 @@
 # Backup & Katastrofåterställning (Disaster Recovery)
+
 **Projekt:** Skämt & Sido Transport AB  
-**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.
+**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering. 
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-11-12  
+**Senast verifierad:** 2026-11-13  
 **Ansvarig tekniker:** Blossom Davis  
 
 ---
 
 # Backup specifikation
+
 * Vad säkerhetskopieras (system, filer och konfigurationer)?
 * Hur ofta och vilken typ (fullständig/inkrementell/differentiell)?
 * Var lagras kopiorna (lokalt, moln, offline) och hur länge sparas de (gallring/retention)?
@@ -43,21 +45,33 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 | **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 | **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 
-### Schemaläggning
-
 ---
 
-## 3. Automatiserad Backuprutin (Linux-skript)
+## Runbook Linux
 
-Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`).
+Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och utförs manuellt eller via Cron (`etc/crontab`).
 
-Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. Detta loggas i /var/log/...
+1. Identifiera rätt backup-fil
+Kontrollera namnet på den senaste säkerhetskopian: 
+`ls -l mnt/backup`
+
+2. Genomför återställningen
+Använd `tar` för att packa upp arkeivet från rot-katalogen. Byt ut datum mot det faktiska filnamnet: 
+`sudo tar -xvzf /mnt/backup/?????_$(date +%Y%m%d).tar.gz -C /sökväg/backup/`
+
+3. Verifiera katalog och filer
+Kontrollera att katalogen och filerna är tillbaka: 
+`ls -l /sökväg/backup/` 
+
+4. Kontrollera filernas integritet
+Läs innehållet i en av testfilerna för att säkerställa datan är intakt: 
+`cat /sökväg/sökväg/` 
 
 ## 4. Testning och verifiering
 
 Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.  
 
-### Återställningsprocedur (Runbook)
+## Runbook Windows
 
 Förberedelser:
 
@@ -96,7 +110,6 @@ Förberedelser:
 ##### 5. Städa upp och dokumentera
 
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. Dokumentera återställningen i driftloggen eller ärendehanteringssytemet. Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
-
 
 
 ### Alternativ runbook (procedur)
