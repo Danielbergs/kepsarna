@@ -15,7 +15,7 @@
 * Var lagras kopiorna (lokalt, moln, offline) och hur länge sparas de (gallring/retention)?
 * Hur ofta säkerställs det att backupen fungerar?
 
-## 1. Målvärden & Återställningskrav
+## Målvärden & Återställningskrav
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
@@ -36,7 +36,7 @@ Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Direct
 
 ---
 
-## 2. Backupstrategi & Schemaläggning
+## Backupstrategi & Schemaläggning
 
 Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1 offsite/isolerad plats).
 
@@ -45,11 +45,17 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 | **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 | **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 
+!!! ändra till samma inställningar i windows server
+
+## Testning och verifiering
+
+Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.
+
 ---
 
 ## Runbook Linux
 
-Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och utförs manuellt eller via Cron (`etc/crontab`).
+Skriptet har placerats i `sökväg/sökväg ` på Linux Server och utförs manuellt eller via Cron (`etc/crontab`).
 
 1. Identifiera rätt backup-fil
 Kontrollera namnet på den senaste säkerhetskopian: 
@@ -67,9 +73,6 @@ Kontrollera att katalogen och filerna är tillbaka:
 Läs innehållet i en av testfilerna för att säkerställa datan är intakt: 
 `cat /sökväg/sökväg/` 
 
-## 4. Testning och verifiering
-
-Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.  
 
 ## Runbook Windows
 
