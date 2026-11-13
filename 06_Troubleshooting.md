@@ -1,13 +1,10 @@
 # Systematisk felsökningslogg
 
----
-**Projekt:** Skämt & Sido Transport AB   
+**Projekt:** Skämt & Sido Transport AB  
 **Senast uppdaterad:** 2026-11-13  
 **Ansvariga:** Blossom Davis
 
----
-
-## 1. Felsökningsmetodik
+## Felsökningsmetodik
 
 När driftstörningar eller installationsfel uppstår tillämpas följande systematiska arbetsflöde:
 
@@ -15,10 +12,11 @@ När driftstörningar eller installationsfel uppstår tillämpas följande syste
 2. **Logganalys:** Kontrollera system- och tjänsteloggar.
 
 **Loggar att kolla:**
-**Windows** - Win + R --> eventvwr.msc
+
+**Windows** - Win + R --> `eventvwr.msc`  
 Du hittar system, program, säkerhet och konfigurationer.
 
-**Linux** - systemd men även /var/log/
+**Linux** - systemd men även /var/log/  
 Kommandot `journalctl -xe` eller `journalctl -p err` visar de senaste felen.  
 
 3. **Kontroller:**
@@ -28,14 +26,16 @@ Kommandot `journalctl -xe` eller `journalctl -p err` visar de senaste felen.
 
 4. **Brandväggsanalys:** Verifiera att paket inte spärras i brandväggen.
 
-5. **Felsökning med hjälp av AI:**
+5. **Dokumentera & Åtgärda:** Implementera lösning, verifiera drift och dokumentera. 
 
-6. **Dokumentera & Åtgärda:** Implementera lösning, verifiera drift och dokumentera.
+---
 
-### Checklista
+### Felsökning med hjälp av AI
 
-- [x] ifylld ruta
-- [ ] inte ifylld ruta
+Checklista för en bra prompt:
 
+- [ ] Tydliga instruktioner
+- [ ] Kontext
+- [ ] Loggutdrag
 
-
+**Exempel:** "Agera som en senior XXX. Analysera följande felmeddelande, lista de tre mest sannolika orsakerna och ge kommandon för att verifiera respektive orsak." + en beskrivande bild.
