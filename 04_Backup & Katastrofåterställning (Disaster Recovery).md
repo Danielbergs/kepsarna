@@ -3,7 +3,7 @@
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-11-13  
+**Senast verifierad:** 2026-11-16  
 **Ansvarig tekniker:** Blossom Davis  
 
 
@@ -25,10 +25,10 @@ För att säkra affärskritiska transportdata, personalregister och konfiguratio
 | Hög | Fildelning/dokument | < ? tim |
 | Medium | Intranät | < ? tim |
 
-**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h\
 Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle.
 
-**RTO (Recovery Time Objective):** Acceptabel nertid - h
+**RTO (Recovery Time Objective):** Acceptabel nertid - h\
 Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag.
 
 **Lagringskrav:** Backuper sparas i X dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
@@ -44,7 +44,7 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 | **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
 
 
-**!!! ändra till samma inställningar i windows server**
+# !!! ändra till samma inställningar i windows server ^^^
 
 
 ## Testning och verifiering
@@ -52,26 +52,25 @@ Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1
 Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.
 
 
-
 ## Runbook Linux
 
 Skriptet har placerats i `sökväg/sökväg ` på Linux Server och utförs manuellt eller via Cron (`etc/crontab`).
 
 1. Identifiera rätt backup-fil
-Kontrollera namnet på den senaste säkerhetskopian: 
+Kontrollera namnet på den senaste säkerhetskopian:   
 `ls -l mnt/backup`
 
 2. Genomför återställningen
 Använd `tar` för att packa upp arkeivet från rot-katalogen.  
-Byt ut datum mot det faktiska filnamnet:
+Byt ut datum mot det faktiska filnamnet:  
 `sudo tar -xvzf /mnt/backup/?????_$(date +%Y%m%d).tar.gz -C /sökväg/backup/`
 
 3. Verifiera katalog och filer
-Kontrollera att katalogen och filerna är tillbaka: 
+Kontrollera att katalogen och filerna är tillbaka:   
 `ls -l /sökväg/backup/` 
 
 4. Kontrollera filernas integritet
-Läs innehållet i en av testfilerna för att säkerställa datan är intakt: 
+Läs innehållet i en av testfilerna för att säkerställa datan är intakt:  
 `cat /sökväg/sökväg/` 
 
 
