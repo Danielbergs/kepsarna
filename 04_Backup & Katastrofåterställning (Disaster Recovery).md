@@ -1,9 +1,9 @@
-# Backup & Katastrofåterställning (Disaster Recovery)
+# Backup & Katastrofåterställning 
 
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-11-16  
+**Senast verifierad:** 2026-11-17  
 **Ansvarig tekniker:** Blossom Davis  
 
 
@@ -38,13 +38,13 @@ Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Direct
 
 Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1 offsite/isolerad plats).
 
-| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
-| :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
-| **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
+| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats | Snapshot |
+| :--- | :--- | :--- | :--- | :--- |:--- |
+| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage | Efter varje ny installation eller konfiguration |
+| **Windows (`SRV-01-DC`)** | Shares-mappar + System State | Windows Server Backup | Full backup varje söndag 21.00 | Dedicated Backup Storage | Efter varje ny installation eller konfiguration |
 
 
-# !!! ändra till samma inställningar i windows server ^^^
+# ^^^ ändra till samma inställningar i windows server !!!
 
 
 ## Testning och verifiering
