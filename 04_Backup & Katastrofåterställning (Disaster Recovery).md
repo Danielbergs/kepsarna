@@ -1,9 +1,9 @@
-# Backup & Katastrofåterställning (Disaster Recovery)
+# Backup & Katastrofåterställning 
 
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
 **Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-11-16  
+**Senast verifierad:** 2026-11-17  
 **Ansvarig tekniker:** Blossom Davis  
 
 ## Målvärden & Återställningskrav
@@ -23,10 +23,12 @@ Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Direct
 
 Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation samt även efter varje Boilerroom tagit en snapshot för att spara den nya installationen/konfigurationen.
 
+
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
 | **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
 | **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
+
 
 ## Testning och verifiering
 
@@ -34,7 +36,7 @@ Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller
 
 ## Runbook Linux
 
-Skriptet har placerats i `/sökväg/sökväg ` på Linux Server och utförs manuellt eller via Cron (`/etc/crontab`).
+Skriptet har placerats i `/sökväg/sökväg` på Linux Server och utförs manuellt eller via Cron (`/etc/crontab`).
 
 1. Identifiera rätt backup-fil
 Kontrollera namnet på den senaste säkerhetskopian:   
@@ -96,3 +98,4 @@ Förberedelser:
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. 
 - Dokumentera återställningen i driftloggen eller ärendehanteringssytemet.   
 Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
+
