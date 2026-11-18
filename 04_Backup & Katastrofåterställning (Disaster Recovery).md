@@ -6,62 +6,42 @@
 **Senast verifierad:** 2026-11-16  
 **Ansvarig tekniker:** Blossom Davis  
 
-
-# Backup specifikation
-
-* Vad säkerhetskopieras (system, filer och konfigurationer)?
-* Hur ofta och vilken typ (fullständig/inkrementell/differentiell)?
-* Var lagras kopiorna (lokalt, moln, offline) och hur länge sparas de (gallring/retention)?
-* Hur ofta säkerställs det att backupen fungerar?
-
 ## Målvärden & Återställningskrav
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
-| Prioritet | System/Tjänst | RTO (Downtime) |
-| :--- | :--- | :--- |
-| Kritiskt | Affärssystem/databas | < ? tim |
-| Hög | E-post & identitet | < ? tim |
-| Hög | Fildelning/dokument | < ? tim |
-| Medium | Intranät | < ? tim |
-
-**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h\
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max 24h\
 Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle.
 
-**RTO (Recovery Time Objective):** Acceptabel nertid - h\
+**RTO (Recovery Time Objective):** Acceptabel nertid - 8h\
 Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag.
 
-**Lagringskrav:** Backuper sparas i X dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
+**Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
 
 
 ## Backupstrategi & Schemaläggning
 
-Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1 offsite/isolerad plats).
+Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation samt även efter varje Boilerroom tagit en snapshot för att spara den nya installationen/konfigurationen.
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
-| **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
-
-
-# !!! ändra till samma inställningar i windows server ^^^
-
+| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
+| **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
 
 ## Testning och verifiering
 
 Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.
 
-
 ## Runbook Linux
 
-Skriptet har placerats i `sökväg/sökväg ` på Linux Server och utförs manuellt eller via Cron (`etc/crontab`).
+Skriptet har placerats i `/sökväg/sökväg ` på Linux Server och utförs manuellt eller via Cron (`/etc/crontab`).
 
 1. Identifiera rätt backup-fil
 Kontrollera namnet på den senaste säkerhetskopian:   
-`ls -l mnt/backup`
+`ls -l /mnt/backup`
 
 2. Genomför återställningen
-Använd `tar` för att packa upp arkeivet från rot-katalogen.  
+Använd `tar` för att packa upp arkivet från rot-katalogen.  
 Byt ut datum mot det faktiska filnamnet:  
 `sudo tar -xvzf /mnt/backup/?????_$(date +%Y%m%d).tar.gz -C /sökväg/backup/`
 
@@ -79,7 +59,7 @@ Läs innehållet i en av testfilerna för att säkerställa datan är intakt:
 Förberedelser:
 
 - Kontrollera att du har administratörsbehörighet till backup-systemet eller är medlem i gruppen Backup Operators.
-- Kontrollera att backupdisken/nätverksdelningen där säkerhetskopian finns är ansluten ocg tillgänglig. 
+- Kontrollera att backupdisken/nätverksdelningen där säkerhetskopian finns är ansluten och tillgänglig. 
 - Kontrollera att det finns tillräckligt med lagringsutrymme på målytan dit filerna ska återställas. 
 
 
@@ -116,18 +96,3 @@ Förberedelser:
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. 
 - Dokumentera återställningen i driftloggen eller ärendehanteringssytemet.   
 Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
-
-
---- 
-
-
-### Alternativ runbook (procedur)
-
-1. Besluta om start: bedöm skada/incident och kontakta relevanta intressenter. 
-2. Förbered den nya miljön: Starta isolerad miljö och kontrollera nätverk och behörigheter.
-3. Välj backup: Hitta den senast godkända och verifierade säkerhetskopian.
-4. Återställ data: Läs tillbaka filer mm från samma tidpunkt. 
-5. Starta systemet: Dra igång server, applikationer, certifikat och kopplingar. 
-6. Testa miljön: Kontrollera att kärnfunktioner fungerar. 
-7. Öppna tjänsten: Släpp in resten av verksamheten och informera om begränsningar. 
-8. Stäm av manuellt arbete: Lägg in uppgifter som registrerats manuellt under avbrottet. 
