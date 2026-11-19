@@ -2,8 +2,8 @@
 
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
-**Målmiljö:** Linux Fildelning (`SRV-01-Lnx`) & Active Directory (`SRV-02-Win`)  
-**Senast verifierad:** 2026-11-17  
+**Målmiljö:** Linux Fildelning (`Srv-01-Lnx`) & Active Directory (`Srv-02-Win`)  
+**Senast verifierad:** 2026-11-19  
 **Ansvarig tekniker:** Blossom Davis  
 
 ## Målvärden & Återställningskrav
@@ -21,64 +21,48 @@ Vid en systemkrasch ska teamet ha återställt alla nödvändiga tjänster och s
 
 ## Backupstrategi & Schemaläggning
 
-Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation vilket gör att det finns backup på en annan plats. Efter varje Boilerroom har även teamet tagit en snapshot för att spara den nya installationen/konfigurationen.
+Säkerhetskopieringen tillämpar ingen konkret metod som (3-2-1) men teamets alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation, vilket gör att det finns en "backup" på en annan plats.
+
+ Efter varje Boilerroom har även teamet tagit en snapshot för att spara den senaste versionen av den virtuella maskinen efter nya installationer/konfigurationer.
 
 
-| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
-| :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-01-Lnx`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
-| **Windows (`SRV-02-Win`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
->>>>>>> ed196a413c93e617a5cd9969310bb5f79c3c3b31
+| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats | Snapshot |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Linux (`SRV-01-Lnx`)** | Fildelningsresurser `???` | Komprimerat med `tar` | Automatiserad kl 21.00 varje | Lokalt | Efter varje Boilerroom |
+| **Windows (`SRV-02-Win`)** | Shares + System State | Windows Server Backup | Schemalagd kl 21.00 varje | Lokalt | Efter varje Boilerroom |
+
+## Virtuell hårddisk 
+
+Namn & utrymme: `ubuntu-backup.vdi` med 5GB.
+
+Skapade en virtuell hårddisk i VirtualBox för att inte spara backupen på samma disk som operativsystemet. Disken partionerades (`fdisk`), formaterades (`ext4`) och kopplades till Samba mappen `/srv/samba/backups`. 
+
+![alt text](image.png)
+
+För att disken även skulle vara tillgänglig efter omstart auto-monterades den i `/etc/fstab`.
 
 
-## Testning och verifiering
+## Säkerhetskopiering Linux
+Skapa ett komprimerat arkiv med: ```sudo tar -cvzf /srv/samba/backups/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/```
 
-Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.
+Verifiera att backup skapats: `ls -lh /srv/samba/backups/`.
+
+
+**Automatisera backup**   
+Öppna crotab: `sudo crontab -e`
+
+Och lägg in följande rad: `0 21 * * * tar -czf /srv/samba/backups/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/`
+
+
 
 ## Runbook Linux
 
-Skriptet har placerats i `/sökväg/sökväg` på Linux Server och utförs manuellt eller via Cron (`/etc/crontab`).
+1. Hitta filen: Lista tillgängliga backuper med `ls -l /mnt/backup/` och välj rätt datum.
 
-1. Identifiera rätt backup-fil
-Kontrollera namnet på den senaste säkerhetskopian:   
-`ls -l /mnt/backup`
+2. Packa upp och kör: `sudo tar -xvzf /mnt/backup/[filnamn].tar.gz -C /`
 
-2. Genomför återställningen
-Använd `tar` för att packa upp arkivet från rot-katalogen.  
-Byt ut datum mot det faktiska filnamnet:  
-`sudo tar -xvzf /mnt/backup/?????_$(date +%Y%m%d).tar.gz -C /sökväg/backup/`
+3. Verifiera: Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
 
-3. Verifiera katalog och filer
-Kontrollera att katalogen och filerna är tillbaka:   
-`ls -l /sökväg/backup/` 
-
-4. Kontrollera filernas integritet
-Läs innehållet i en av testfilerna för att säkerställa datan är intakt:  
-`cat /sökväg/sökväg/` 
-
-#### Simulera incident och Återställ
-
-1. Radera ursprungskatalogen (Dataförlust):
-    Bash
-
-rm -rf /home/student/viktig_data/
-
-1. Återställ data från arkivet till ursprungsplatsen (vi använder -C / eftersom tar sparade de absoluta sökvägarna från /home/...):
-    Bash
-
-sudo tar -xvzf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz -C /
-
-1. Verifiera att filerna är tillbaka:
-    Bash
-
-ls -l /home/student/viktig_data/
-cat /home/student/viktig_data/fil1.txt
-
-* Snabbinstruktion för återställning (3 steg):
-
-    1. Identifiera rätt datum för backupen under /mnt/backup/ med kommandot ls -l /mnt/backup/.
-    2. Kör återställningskommandot: sudo tar -xvzf /mnt/backup/[filnamn].tar.gz -C /
-    3. Navigera till ursprungsmappen och verifiera dataintegriteten (t.ex. ls -la /home/student/viktig_data/).
 
 
 ## Runbook Windows
@@ -97,7 +81,7 @@ Förberedelser:
 - KLicka på Recover under *Actions* för att starta återställningsproceduren. 
 - Välj rätt server eller *"A backup is stored on antoher loction"* och klicka på next. 
 
-**Verifikation:** Guiden visar en kalender med datum och tillgängliga säkerhetskopior med fetmarkering. 
+ 
 
 ##### 2. Välj återställningsmål
 
@@ -123,3 +107,13 @@ Förberedelser:
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. 
 - Dokumentera återställningen i driftloggen eller ärendehanteringssytemet.   
 Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
+
+
+
+## Testning och verifiering
+
+Varje fredag genomförs ett återställningstest för både Windows och Linux-backuper för att säkerställa att säkerhetskopiorna faktiskt är användbara:
+
+1. Packa upp backupen i en testmiljö.
+
+2. Verifiera filernas integritet mot orginalet med hjälp av kontrollsummor (`sha256sum`). 
