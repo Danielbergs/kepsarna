@@ -11,23 +11,23 @@
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
 **RPO (Recovery Point Objective):** Acceptabel dataförlust - max 24h\
-Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker efter varje arbetstillfälle.
+Vid en total systemkrasch ska företaget aldrig förlora mer än ett dygns arbete.
 
 **RTO (Recovery Time Objective):** Acceptabel nertid - 8h\
-Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag.
+Vid en systemkrasch ska teamet ha återställt alla nödvändiga tjänster och system så att verksamheten kan arbeta igen inom en arbetsdag.
 
 **Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
 
 
 ## Backupstrategi & Schemaläggning
 
-Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation samt även efter varje Boilerroom tagit en snapshot för att spara den nya installationen/konfigurationen.
+Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation vilket gör att det finns backup på en annan plats. Efter varje Boilerroom har även teamet tagit en snapshot för att spara den nya installationen/konfigurationen.
 
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
-| **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
+| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell, full efter varje arbetstillfälle | Lokalt |
+| **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd, full backup varje söndag kl. 21.00 | Centralt |
 
 
 ## Testning och verifiering
@@ -54,6 +54,33 @@ Kontrollera att katalogen och filerna är tillbaka:
 4. Kontrollera filernas integritet
 Läs innehållet i en av testfilerna för att säkerställa datan är intakt:  
 `cat /sökväg/sökväg/` 
+
+#### Simulera incident och Återställ
+
+1. Radera ursprungskatalogen (Dataförlust):
+    Bash
+
+rm -rf /home/student/viktig_data/
+
+1. Återställ data från arkivet till ursprungsplatsen (vi använder -C / eftersom tar sparade de absoluta sökvägarna från /home/...):
+    Bash
+
+sudo tar -xvzf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz -C /
+
+1. Verifiera att filerna är tillbaka:
+    Bash
+
+ls -l /home/student/viktig_data/
+cat /home/student/viktig_data/fil1.txt
+
+* Snabbinstruktion för återställning (3 steg):
+
+    1. Identifiera rätt datum för backupen under /mnt/backup/ med kommandot ls -l /mnt/backup/.
+    2. Kör återställningskommandot: sudo tar -xvzf /mnt/backup/[filnamn].tar.gz -C /
+    3. Navigera till ursprungsmappen och verifiera dataintegriteten (t.ex. ls -la /home/student/viktig_data/).
+
+
+
 
 
 ## Runbook Windows
