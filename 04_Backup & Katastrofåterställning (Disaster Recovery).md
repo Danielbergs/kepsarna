@@ -2,7 +2,7 @@
 
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
-**Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
+**Målmiljö:** Linux Fildelning (`SRV-01-Lnx`) & Active Directory (`SRV-02-Win`)  
 **Senast verifierad:** 2026-11-17  
 **Ansvarig tekniker:** Blossom Davis  
 
@@ -26,8 +26,9 @@ Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell, full efter varje arbetstillfälle | Lokalt |
-| **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd, full backup varje söndag kl. 21.00 | Centralt |
+| **Linux (`SRV-01-Lnx`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
+| **Windows (`SRV-02-Win`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
+>>>>>>> ed196a413c93e617a5cd9969310bb5f79c3c3b31
 
 
 ## Testning och verifiering
@@ -80,10 +81,6 @@ cat /home/student/viktig_data/fil1.txt
     3. Navigera till ursprungsmappen och verifiera dataintegriteten (t.ex. ls -la /home/student/viktig_data/).
 
 
-
-<<<<<<< HEAD
-
-
 ## Runbook Windows
 
 Förberedelser:
@@ -126,48 +123,3 @@ Förberedelser:
 - Radera de tillfälliga filerna så att gammal data inte ligger kvar i onödan. 
 - Dokumentera återställningen i driftloggen eller ärendehanteringssytemet.   
 Ange där: datum och tidpunkt för återställningen, vilken data som återställdes och från vilken säkerhetskopia samt vad orsaken till återställningen. 
-
-=======
-### Återställningsprocedur????
-
-
-# Sammanfatta nedan
-Övning 2 - Genomföra och verifiera återställning i VM
-
-Mål: Praktiskt skapa en säkerhetskopia av en viktig katalog på din Ubuntu VM, simulera en dataförlust genom att radera katalogen, samt genomföra och verifiera återställningen enligt en strukturerad rutin (kursmål 10 och 12).
-
-Huvudmoment och instruktioner
-
-    Skapa testdata
-
-        Skapa en eller flera kataloger, tex /home/student/viktig_data/ och lägg till tre testfiler med textinnehåll.
-
-    Genomför säkerhetskopiering (tar eller rsync)
-
-        Skapa ett komprimerat arkiv av katalogen och spara det på vår separata backup-disk (/mnt/backup/)
-
-        sudo tar -cvzf /mnt/backup/viktig_data_$(date +%Y%m%m).tar.gz /home/student/viktig_data/
-
-    Simulera incident (Dataförlust)
-
-        Radera ursprungskatalogen permanent:
-
-        rm -rf /home/student/viktig_data/
-
-    Återställ data & Verifiera integritet
-
-        Återställ arkivet till sin ursprungliga plats.
-
-        Verifiera att alla tre filer finns kvar och att innehållet i dem stämmer överens med originalfilerna.
-
-    Dokumentera rutinen
-    Dokumentera den tekniska rutinen för backup och återställning så att arbetet kan utföras på samma sätt varje gång.
-
-    Hur gör man för att utföra backup? vad används för typ av filnamn? vart ska backups sparas?  
-
-    Beskriv kort vem i verksamheten som ansvarar för rutinen (vilken avdelning ansvarar att backups görs och att de fungerar?)
-
-    Hur ofta kontrolleras backupen? var dokumentationen ska finnas?
-
-    Skriv en enkel instruktion för återställning från arkivet (din backupade fil.tar.gz), till exempel i 3–5 steg.
->>>>>>> d702114aa2cba80fcbf89757b26f08084d9ee66d
