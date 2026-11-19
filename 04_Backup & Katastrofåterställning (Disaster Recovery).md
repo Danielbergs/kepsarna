@@ -2,7 +2,7 @@
 
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
-**Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
+**Målmiljö:** Linux Fildelning (`SRV-01-Lnx`) & Active Directory (`SRV-02-Win`)  
 **Senast verifierad:** 2026-11-17  
 **Ansvarig tekniker:** Blossom Davis  
 
@@ -26,8 +26,8 @@ Säkerhetskopieringen tillämpar ingen konkret metod men gruppens alla medlemmar
 
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
 | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
-| **Windows (`SRV-01-DC`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
+| **Linux (`SRV-01-Lnx`)** | Fildelningsresurser (`/shares/`) & `srv/samba/share/sst` | Skriptat med `rsync` / `tar` (komprimerat) | Manuell full efter varje arbetstillfälle | Lokalt |
+| **Windows (`SRV-02-Win`)** | Shares + System State | Windows Server Backup | Schemalagd full efter varje arbetstillfälle | Lokalt |
 
 
 ## Testning och verifiering
