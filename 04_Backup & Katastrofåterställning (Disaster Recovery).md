@@ -40,18 +40,26 @@ Skapade en virtuell hårddisk i VirtualBox för att inte spara backupen på samm
 ![alt text](image-1.png)
 
 ## Säkerhetskopiering Linux
-Skapa ett komprimerat arkiv med: ```sudo tar -cvzf /srv/samba/backups/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/```
+Skapat ett komprimerat arkiv med: ```sudo tar -cvzf /srv/samba/backups/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/```
 
-Verifiera att backup skapats: `ls -lh /srv/samba/backups/`.
+Verifierade att backup skapats: `ls -lh /srv/samba/backups/`.
 
+### Bild på backup
 
 **Automatiserad backup**   
-Backupen är automatiserad via cron. Säkerhetskopieringen sker varje kväll kl 21.00. 
+Backupen är automatiserad via cron `(sudo crontab -e)`. Säkerhetskopieringen sker varje kväll kl 21.00. 
 
-`sudo crontab -e`
+`0 21 * * * tar -czf /srv/samba/backups/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/`
 
-Och lägg in följande rad: `0 21 * * * tar -czf /srv/samba/backups/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/`
+### Bild på automation
 
+## Säkerhetskopiering Windows
+Skapat en schemalagd backup via Windows Server Backup. 
+
+Backup location: \\\192.168.50.50\backups
+
+### Bild på backup
+![](image-2.png)
 
 
 ## Runbook Linux
@@ -72,21 +80,16 @@ Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
 
 - Navigera till Windows Sevrer Backup. 
 - Klicka på Recover under *Actions* för att starta återställningsproceduren. 
-- Välj "A backup stored on another location".
 
-##### 2. Välj återställningsmål
+##### 2. Påbörja återställningen:
 
 - Leta rätt på den berörda filen, mappen eller databasen.
- - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod.
-- Markera filerna, mapparna och databaser som ska återskapas. 
+ - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod. 
 
+##### 3. Genomför återställningen:
 
-##### 3. Genomför återställningen
-
-- Välj att återställa till en alternativ plats.
 - Starta återställningen och följ förloppet i gränssnittet.
-- Invänta bekräftelse på at jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
-
+- Invänta bekräftelse på att jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
 
 ## Testning och verifiering
 
@@ -97,11 +100,9 @@ Varje fredag genomförs ett återställningstest för både Windows och Linux-ba
 
 1. Packa upp backupen i en testmiljö.
 
-2. Verifiera filernas integritet mot orginalet med hjälp av kontrollsummor (`sha256sum`). 
+2. Verifiera filernas integritet mot orginalet med hjälp av kontrollsumman av `sha256sum`. 
 
 
 ##### Verifiering av återställning Windows
 
 - Öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.
-
-
