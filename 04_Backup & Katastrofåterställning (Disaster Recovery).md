@@ -87,7 +87,7 @@ Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
 
 ##### 1. Identifiera och lokalisera backup:
 
-- Navigera till Windows Sevrer Backup. 
+- Navigera till Windows Server Backup. 
 - Klicka på Recover under *Actions* för att starta återställningsproceduren. 
 
 ##### 2. Påbörja återställningen:
