@@ -3,7 +3,7 @@
 **Projekt:** Skämt & Sido Transport AB  
 **Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
 **Målmiljö:** Linux Fildelning (`Srv-01-Lnx`) & Active Directory (`Srv-02-Win`)  
-**Senast verifierad:** 2026-11-19  
+**Senast verifierad:** 2026-11-23  
 **Ansvarig tekniker:** Blossom Davis  
 
 ## Målvärden & Återställningskrav
@@ -21,15 +21,12 @@ Vid en systemkrasch ska teamet ha återställt alla nödvändiga tjänster och s
 
 ## Backupstrategi & Schemaläggning
 
-Säkerhetskopieringen tillämpar ingen konkret metod som (3-2-1) men teamets alla medlemmar har installerat och konfigurerat varsin virtuell maskin med samma installation, vilket gör att det finns en "backup" på en annan plats.
-
- Efter varje Boilerroom har även teamet tagit en snapshot för att spara den senaste versionen av den virtuella maskinen efter nya installationer/konfigurationer.
-
-
 | System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats | Snapshot |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-01-Lnx`)** | Samba `???` | Komprimerat med `tar` | Automatiserad kl 21.00 varje | Lokalt | Efter varje Boilerroom |
-| **Windows (`SRV-02-Win`)** | Shares + System State | Windows Server Backup | Schemalagd kl 21.00 varje | Lokalt | Efter varje Boilerroom |
+| **Linux (Srv-01-Lnx)** | Samba-utdelning `/srv/samba/share/` & konfiguration `/etc/samba/` | Komprimerat med `tar` & `SHA-256-kontrollsumma` | Automatiserad kl 21.00 varje kväll (Rensning kl 21.30) | Virtuell disk `/mnt/backup/` | Efter varje Boilerroom |
+| **Windows (Srv-02-Win)** | `Shares` & `System State` | Windows Server Backup | Schemalagd kl 21.00 varje kväll | Nätverksdelning `\\192.168.50.50\backups` | Efter varje Boilerroom |
+
+Efter varje Boilerroom har teamet tagit en snapshot för att vid behov återställa den virtuella maskinen efter nya installationer/konfigurationer. 
 
 ## Virtuell hårddisk 
 
@@ -40,23 +37,32 @@ Skapade en virtuell hårddisk i VirtualBox för att inte spara backupen på samm
 ![alt text](image-1.png)
 
 ## Säkerhetskopiering Linux
-Skapat ett komprimerat arkiv med: ```sudo tar -cvzf /srv/samba/backups/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/```
+Skapat ett komprimerat arkiv med verifiering genom kommandot:
 
-Verifierade att backup skapats: `ls -lh /srv/samba/backups/`.
+ ```sudo tar -czf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/ /etc/samba/ && sudo sha256sum /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz | sudo tee /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz.sha256```
 
-### Bild på backup
 
-**Automatiserad backup**   
-Backupen är automatiserad via cron `(sudo crontab -e)`. Säkerhetskopieringen sker varje kväll kl 21.00. 
+Där `/srv/samba/share/` är företagets delade filer med alla dokument, transportlistor, mappar och arbetsfiler som de anställda sparar på den gemensamma nätverksdelen.
 
-`0 21 * * * tar -czf /srv/samba/backups/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/`
+Sedan är `/etc/samba/` Samba-konfigurationen som är själva inställningsfilen (smb.conf) som styr vilka mappar som delas ut i nätverket och vilka behörigheter som gäller.
+
+
+**Automatiserad backup och rensning**   
+Backupen är automatiserad via cron `(sudo crontab -e)`. Varje kväll kl 21.00 skapas en ny backup tillsammans med en SHA-256-kontrollsumma och 21.30 rensas filer som är äldre än 30 dagar bort automatiskt: 
+
+**Daglig backup och SHA-256-kontrollsumma kl. 21.00:** 
+```0 21 * * * tar -czf /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/ /etc/samba/ && sha256sum /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz > /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz.sha256```
+
+**Rensade säkerhetskopior och kontrollsummor äldre än 30 dagar kl. 21.30:**
+```30 21 * * * find /mnt/backup/ -name "viktig_data_*" -type f -mtime +30 -delete```
 
 ### Bild på automation
 
 ## Säkerhetskopiering Windows
-Skapat en schemalagd backup via Windows Server Backup. 
+Skapat en schemalagd backup via Windows Server Backup. den är schemalagd till varje kväll kl 21.00 och då säkerhetskopierar den `Shares` och `System State`.
 
-Backup location: \\\192.168.50.50\backups
+Backup location: `\\192.168.50.50\backups` (Remote shared folder)
+
 
 ### Bild på backup
 ![](image-2.png)
@@ -72,6 +78,9 @@ Lista tillgängliga backuper med `ls -l /mnt/backup/` och välj rätt datum.
 
 ##### 3. Verifiera:
 Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
+
+
+***Verifiera filernas integritet mot orginalet med hjälp av kontrollsumman av `sha256sum`.***
 
 
 ## Runbook Windows
@@ -91,18 +100,5 @@ Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
 - Starta återställningen och följ förloppet i gränssnittet.
 - Invänta bekräftelse på att jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
 
-## Testning och verifiering
 
-Varje fredag genomförs ett återställningstest för både Windows och Linux-backuper för att säkerställa att säkerhetskopiorna faktiskt är användbara.
-
-
-##### Verifiering av återställning i Linux
-
-1. Packa upp backupen i en testmiljö.
-
-2. Verifiera filernas integritet mot orginalet med hjälp av kontrollsumman av `sha256sum`. 
-
-
-##### Verifiering av återställning Windows
-
-- Öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.
+***Verifiera genom att öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.***
