@@ -1,90 +1,104 @@
-# Backup & Katastrofåterställning (Disaster Recovery)
+# Backup & Katastrofåterställning 
+
 **Projekt:** Skämt & Sido Transport AB  
-**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering   
-**Målmiljö:** Linux Fildelning (`SRV-02-LNX`) & Active Directory (`SRV-01-DC`)  
-**Senast verifierad:** 2026-10-26  
+**Innehåll:** Rutiner och konfigurationer för säkerhetskopiering & verifiering.  
+**Målmiljö:** Linux Fildelning (`Srv-01-Lnx`) & Active Directory (`Srv-02-Win`)  
+**Senast verifierad:** 2026-11-23  
 **Ansvarig tekniker:** Blossom Davis  
 
-
----
-
-## 1. Målsättning & Återställningskrav (RPO / RTO)
+## Målvärden & Återställningskrav
 
 För att säkra affärskritiska transportdata, personalregister och konfigurationer tillämpas följande återställningsmål:
 
-**RPO (Recovery Point Objective):** Acceptabel dataförlust - max h   
-Vid en total systemkrasch ska företaget aldrig förlora mer än en dags arbete. Backup sker eftr varje arbetstillfälle. 
+**RPO (Recovery Point Objective):** Acceptabel dataförlust - max 24h\
+Vid en total systemkrasch ska företaget aldrig förlora mer än ett dygns arbete.
 
-**RTO (Recovery Time Objective):** Acceptabel nertid - h   
-Vid en systemkrasch ska driftteamet på 5 personer ha återställt Active Directory och fildelningen från backup så att verksamheten kan arbeta igen inom en arbetsdag. 
+**RTO (Recovery Time Objective):** Acceptabel nertid - 8h\
+Vid en systemkrasch ska teamet ha återställt alla nödvändiga tjänster och system så att verksamheten kan arbeta igen inom en arbetsdag.
 
-**Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR. 
-
----
-
-## 2. Backupstrategi & Schemaläggning
-
-Säkerhetskopieringen tillämpar **3-2-1-principen** (3 kopior, 2 olika media, 1 offsite/isolerad plats).
-
-| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats |
-| :--- | :--- | :--- | :--- | :--- |
-| **Linux (`SRV-02-LNX`)** | Fildelningsresurser (`/shares/`) & `/etc/` | Skriptat med `rsync` / `tar` (komprimerat) | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
-| **Windows (`SRV-01-DC`)** | Hela systemet + System State | Windows Server Backup | Daglig inkrementell (efter varje installation), full efter varje arbetstillfälle | Dedicated Backup Storage |
+**Lagringskrav:** Backuper sparas i 30 dagar för att möjliggöra återställning av oavsiktligt raderade filer, samtidigt minimera lagring av personuppgifter enligt GDPR.
 
 
----
+## Backupstrategi & Schemaläggning
 
-## 3. Automatiserad Backuprutin (Linux-skript)
+| System | Vad som säkerhetskopieras | Metod / Verktyg | Schema / Frekvens | Lagringsplats | Snapshot |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Linux (Srv-01-Lnx)** | Samba-utdelning `/srv/samba/share/` & konfiguration `/etc/samba/` | Komprimerat med `tar` & `SHA-256-kontrollsumma` | Automatiserad kl 21.00 varje kväll (Rensning kl 21.30) | Virtuell disk `/mnt/backup/` | Efter varje Boilerroom |
+| **Windows (Srv-02-Win)** | `Shares` & `System State` | Windows Server Backup | Schemalagd kl 21.00 varje kväll | Nätverksdelning `\\192.168.50.50\backups` | Efter varje Boilerroom |
 
-Skriptet har placerats i `scripts/backup_sst.sh` på Linux Server och exekveras via Cron (`etc/crontab`). 
+Efter varje Boilerroom har teamet tagit en snapshot för att vid behov återställa den virtuella maskinen efter nya installationer/konfigurationer. 
 
-Skriptet komprimerar ... till en fil med dagens datum. Sedan överförs den filen säkert till backup? sedan raderar skriptet den lokala filen som är äldre än 7 dagar för att spara diskutrymme. Detta loggas i /var/log/...
+## Virtuell hårddisk 
+
+Namn & utrymme: `ubuntu-backup.vdi` med 5GB.
+
+Skapade en virtuell hårddisk i VirtualBox för att inte spara backupen på samma disk som operativsystemet. Disken partionerades (`fdisk`) och formaterades (`ext4`). För att disken även skulle vara tillgänglig efter omstart auto-monterades den i `/etc/fstab` till mappen `/mnt/backup/`.
+
+![alt text](image-1.png)
+
+## Säkerhetskopiering Linux
+Skapat ett komprimerat arkiv med verifiering genom kommandot:
+
+ ```sudo tar -czf /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz /srv/samba/share/ /etc/samba/ && sudo sha256sum /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz | sudo tee /mnt/backup/viktig_data_$(date +%Y%m%d).tar.gz.sha256```
 
 
-## 4. Testning och verifiering
-Fredagar varje vecka packas Windows och Linux-backupen upp i en testmiljö eller så startas en kopia för att säkerställa att backupen faktiskt går att använda.  
+Där `/srv/samba/share/` är företagets delade filer med alla dokument, transportlistor, mappar och arbetsfiler som de anställda sparar på den gemensamma nätverksdelen.
+
+Sedan är `/etc/samba/` Samba-konfigurationen som är själva inställningsfilen (smb.conf) som styr vilka mappar som delas ut i nätverket och vilka behörigheter som gäller.
 
 
+**Automatiserad backup och rensning**   
+Backupen är automatiserad via cron `(sudo crontab -e)`. Varje kväll kl 21.00 skapas en ny backup tillsammans med en SHA-256-kontrollsumma och 21.30 rensas filer som är äldre än 30 dagar bort automatiskt: 
 
-### Återställningsprocedur????
+**Daglig backup och SHA-256-kontrollsumma kl. 21.00:** 
+```0 21 * * * tar -czf /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz /srv/samba/share/ /etc/samba/ && sha256sum /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz > /mnt/backup/viktig_data_$(date +\%Y\%m\%d).tar.gz.sha256```
+
+**Rensade säkerhetskopior och kontrollsummor äldre än 30 dagar kl. 21.30:**
+```30 21 * * * find /mnt/backup/ -name "viktig_data_*" -type f -mtime +30 -delete```
+
+### Bild på automation
+
+## Säkerhetskopiering Windows
+Skapat en schemalagd backup via Windows Server Backup. den är schemalagd till varje kväll kl 21.00 och då säkerhetskopierar den `Shares` och `System State`.
+
+Backup location: `\\192.168.50.50\backups` (Remote shared folder)
 
 
-# Sammanfatta nedan
-Övning 2 - Genomföra och verifiera återställning i VM
+### Bild på backup
+![](image-2.png)
 
-Mål: Praktiskt skapa en säkerhetskopia av en viktig katalog på din Ubuntu VM, simulera en dataförlust genom att radera katalogen, samt genomföra och verifiera återställningen enligt en strukturerad rutin (kursmål 10 och 12).
 
-Huvudmoment och instruktioner
+## Runbook Linux
 
-    Skapa testdata
+##### 1. Hitta filen: 
+Lista tillgängliga backuper med `ls -l /mnt/backup/` och välj rätt datum.
 
-        Skapa en eller flera kataloger, tex /home/student/viktig_data/ och lägg till tre testfiler med textinnehåll.
+##### 2. Packa upp och kör:
+ `sudo tar -xvzf /mnt/backup/[filnamn].tar.gz -C /`
 
-    Genomför säkerhetskopiering (tar eller rsync)
+##### 3. Verifiera:
+Kontrollera att kataloger och filer är på plats med `ls -la [ursprungsmapp]`
 
-        Skapa ett komprimerat arkiv av katalogen och spara det på vår separata backup-disk (/mnt/backup/)
 
-        sudo tar -cvzf /mnt/backup/viktig_data_$(date +%Y%m%m).tar.gz /home/student/viktig_data/
+***Verifiera filernas integritet mot orginalet med hjälp av kontrollsumman av `sha256sum`.***
 
-    Simulera incident (Dataförlust)
 
-        Radera ursprungskatalogen permanent:
+## Runbook Windows
 
-        rm -rf /home/student/viktig_data/
+##### 1. Identifiera och lokalisera backup:
 
-    Återställ data & Verifiera integritet
+- Navigera till Windows Sevrer Backup. 
+- Klicka på Recover under *Actions* för att starta återställningsproceduren. 
 
-        Återställ arkivet till sin ursprungliga plats.
+##### 2. Påbörja återställningen:
 
-        Verifiera att alla tre filer finns kvar och att innehållet i dem stämmer överens med originalfilerna.
+- Leta rätt på den berörda filen, mappen eller databasen.
+ - Välj den senaste godkänt verifierade säkerhetskopian före tidpunkten då felet uppstod. 
 
-    Dokumentera rutinen
-    Dokumentera den tekniska rutinen för backup och återställning så att arbetet kan utföras på samma sätt varje gång.
+##### 3. Genomför återställningen:
 
-    Hur gör man för att utföra backup? vad används för typ av filnamn? vart ska backups sparas?  
+- Starta återställningen och följ förloppet i gränssnittet.
+- Invänta bekräftelse på att jobbet är slutfört med status "Lyckades / Completed", utan felmeddelande. 
 
-    Beskriv kort vem i verksamheten som ansvarar för rutinen (vilken avdelning ansvarar att backups görs och att de fungerar?)
 
-    Hur ofta kontrolleras backupen? var dokumentationen ska finnas?
-
-    Skriv en enkel instruktion för återställning från arkivet (din backupade fil.tar.gz), till exempel i 3–5 steg.
+***Verifiera genom att öppna den tillfälliga mappen och kontrollera att filerna finns på plats, har rimlig filstorlek och går att öppna utan felmeddelande.***
