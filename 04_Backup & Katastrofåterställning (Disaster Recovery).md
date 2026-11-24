@@ -26,7 +26,7 @@ Vid en systemkrasch ska teamet ha återställt alla nödvändiga tjänster och s
 | **Linux (Srv-01-Lnx)** | Samba-utdelning `/srv/samba/share/` & konfiguration `/etc/samba/` | Komprimerat med `tar` & `SHA-256-kontrollsumma` | Automatiserad kl 21.00 varje kväll (Rensning kl 21.30) | Virtuell disk `/mnt/backup/` | Efter varje Boilerroom |
 | **Windows (Srv-02-Win)** | `Shares` & `System State` | Windows Server Backup | Schemalagd kl 21.00 varje kväll | Nätverksdelning `\\192.168.50.50\backups` | Efter varje Boilerroom |
 
-Efter varje Boilerroom har teamet tagit en snapshot för att vid behov återställa den virtuella maskinen efter nya installationer/konfigurationer. 
+Efter varje Boilerroom har teamet tagit en snapshot för att kunna återställa den virtuella maskinen vid fel. 
 
 ## Virtuell hårddisk 
 
@@ -59,7 +59,7 @@ Backupen är automatiserad via cron `(sudo crontab -e)`. Varje kväll kl 21.00 s
 ### Bild på automation
 
 ## Säkerhetskopiering Windows
-Skapat en schemalagd backup via Windows Server Backup. den är schemalagd till varje kväll kl 21.00 och då säkerhetskopierar den `Shares` och `System State`.
+Skapat en schemalagd backup via Windows Server Backup. Den är schemalagd till varje kväll kl 21.00 och då säkerhetskopierar den `Shares` och `System State`.
 
 Backup location: `\\192.168.50.50\backups` (Remote shared folder)
 
