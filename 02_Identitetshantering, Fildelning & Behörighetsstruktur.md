@@ -23,7 +23,18 @@ Huvudmappen "backup" placerad på `/srv/samba/share/backup` och innehåller föl
 * **SGID (2770):** Tillämpat på avdelningsmapparna för att säkerställa att nya filer automatiskt ärver rätt gruppägarskap och att utomstående stängs ute.
 * **Grundbehörigheter:** Används för att kontrollera läs-, skriv- och exekveringsrättigheter på rätt nivåer.
 
-## 2. Identitetshantering, fildening & behörighetsstruktur i Windows Server 2025-miljön
+### Behörighetsmatris
+
+| Avdelning / Grupp | Egen avdelningskatalog | Övriga avdelningskataloger | Gemensam katalog | 
+| ----- | ----- | ----- | ----- | 
+| **IT** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Ekonomi** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Ledning** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Lager** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Konsult** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+
+
+## 2. Identitetshantering, fildelning & behörighetsstruktur i Windows Server 2025-miljön
 
 ### Active Directory & Organisatorisk Struktur (OU)
 Under domänen (`chaslab.local`) finns enhetliga Organizational Units (OU) för respektive avdelning, uppdelade i underliggande mappar för användare och datorer, samt en separat OU för säkerhetsgrupper:
@@ -61,12 +72,22 @@ Skapat via Server Manager (File and Storage Services) med egna SMB Shares (Quick
 - **Konsult**
 - **IT**
 
+### Behörighetsmatris
+
+| Avdelning / Grupp | Egen avdelningskatalog | Övriga avdelningskataloger | Gemensam katalog | 
+| ----- | ----- | ----- | ----- | 
+| **IT** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Ekonomi** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Ledning** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Lager** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+| **Konsult** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
+
 För att uppnå samma säkerhetsnivå som i Ubuntu har följande åtgärder genomförts under *Permissions -> Customize permissions*:
 - **Stängt arv (Disable Inheritance):** Arvet har brutits och befintliga ärvda behörigheter har rensats bort via *Remove all inherited permissions from this object*.
 - **AD-gruppstyrning:** Respektive säkerhetsgrupp (t.ex. `G_Ekonomi`) har lagts till med rättigheten **Modify** (Läsa/Skriva) enbart för sin egen avdelningsmapp.
 - **Global administrativ behörighet (IT):** Den inbyggda AD-gruppen `Domain Admins` har fulla rättigheter i nätverket. Specifik IT-personal (`David Danielsson`) har lagts till som medlem i gruppen för administrativ åtkomst.
 
-## 3. Säkerhetspolicyer (GPO & FGPP)
+## Säkerhetspolicyer (GPO & FGPP)
 
 För att säkra domänen har kontopolicys konfigurerats enligt **CIS Benchmark** via *Group Policy Management* (`Default Domain Policy -> Computer Configuration -> Policies -> Windows Settings -> Security Settings -> Account Policies`):
 
@@ -90,13 +111,3 @@ Via *Active Directory Administrative Center* (`chaslab -> System -> Password Set
 - **Account Lockout Threshold:** `3 ogiltiga inloggningsförsök`
 
 Syftet med striktare lösenordskrav för administratörer är domänens höga sårbarhet om ett domain admin konto blir kapat.
-
-## 4. Behörighetsmatris
-
-| Avdelning / Grupp | Egen avdelningskatalog | Övriga avdelningskataloger | Gemensam katalog | 
-| ----- | ----- | ----- | ----- | 
-| **IT** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
-| **Ekonomi** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
-| **Ledning** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
-| **Lager** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
-| **Konsult** | Läsa / Skriva | Ingen åtkomst | Läsa / Skriva | 
