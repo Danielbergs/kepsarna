@@ -34,7 +34,7 @@ Namn & utrymme: `ubuntu-backup.vdi` med 5GB.
 
 Skapade en virtuell hårddisk i VirtualBox för att inte spara backupen på samma disk som operativsystemet. Disken partionerades (`fdisk`) och formaterades (`ext4`). För att disken även skulle vara tillgänglig efter omstart auto-monterades den i `/etc/fstab` till mappen `/mnt/backup/`.
 
-![alt text](image-1.png)
+![](image-1.png)
 
 ## Säkerhetskopiering Linux
 Skapat ett komprimerat arkiv genom kommandot:
@@ -44,15 +44,13 @@ Skapat ett komprimerat arkiv genom kommandot:
 
 Där `/srv/samba/share/` är företagets delade filer med alla dokument, transportlistor, mappar och arbetsfiler som de anställda sparar på den gemensamma nätverksdelen.
 
-![alt text](image-3.png)
+![](image-3.png)
 
 ## Säkerhetskopiering Windows
 Skapat en schemalagd backup via Windows Server Backup. Den är schemalagd till varje kväll kl 21.00 och då säkerhetskopierar den `Shares` och `System State`.
 
 Backup location: `\\192.168.50.50\backups` (Remote shared folder)
 
-
-### Bild på backup
 ![](image-2.png)
 
 
