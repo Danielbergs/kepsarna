@@ -6,32 +6,9 @@ Fråga:
 Varför kan jag pinga 8.8.8.8 (google) men jag kan inte pinga mellan VMs?
 Nedan ser du ipkonfiguration för enheterna:
 
-<table>
-  <thead>
-    <tr>
-      <th>Windows Server 2025</th>
-      <th>Windows 11</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-
-```text
-C:\Users\wserv>ipconfig
-
-Windows IP Configuration
-
-Ethernet adapter Ethernet:
-Connection-specific DNS Suffix . :
-
-Link-local IPv6 Address . . . . . : fe80::38d3:6b4b:c5c3:801c%8
-
-IPv4 Address. . . . . . . . . . . : 192.168.38.10
-
-Subnet Mask . . . . . . . . . . . : 255.255.255.255
-
-Default Gateway . . . . . . . . . : 192.168.38.1
+| Windows Server 2025 (`wserv`) | Windows 11 (`wklient`) |
+| :--- | :--- |
+| `C:\Users\wserv>ipconfig`<br><br>`Windows IP Configuration`<br><br>`Ethernet adapter Ethernet:`<br>`Connection-specific DNS Suffix . :`<br><br>`Link-local IPv6 Address . . . . . : fe80::38d3:6b4b:c5c3:801c%8`<br><br>`IPv4 Address. . . . . . . . . . . : 192.168.38.10`<br><br>`Subnet Mask . . . . . . . . . . . : 255.255.255.255`<br><br>`Default Gateway . . . . . . . . . : 192.168.38.1` | `C:\Users\wklient>ipconfig`<br><br>`Windows IP Configuration`<br><br>`Ethernet adapter Ethernet:`<br><br>`Connection-specific DNS Suffix . :`<br><br>`Link-local IPv6 Address . . . . . : fe80::9f0a:c89d:2b18:1c9%11`<br><br>`IPv4 Address. . . . . . . . . . . : 192.168.38.31`<br><br>`Subnet Mask . . . . . . . . . . . : 255.255.255.255`<br><br>`Default Gateway . . . . . . . . . : 192.168.38.1` |
 
 Gemini svarade:
 En subnet mask på 255.255.255.255 talar om för Windows att ingen annan IP-adress finns på det lokala nätverket — inte ens andra 192.168.38.x-adresser. 
