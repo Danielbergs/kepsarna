@@ -113,4 +113,36 @@ Servern har granskats med verktyget Lynis via kommandot, sudo lynis audit system
 ## 3 Härdning av Windows Server (Active Directory)
 
 ### 3.1 Struktur av delegering (OU & AD-grupper)
-Active directory är 
+Active directory är tjänst i windows server som struktuerat bygger upp organisionsenheter för varje avdelning (IT, Ekonomi, Ledning, Lager, Konsulter). Uppdelade i under organisionsenheter för användare och datorer, samt en dedikerad OU för säkerhetsgrupper.
+
+- Prinsipen om minsta privilegium: Vanliga användarekonton som saknar adminstratörsrättigheter. Endast utsedd IT-personal är medlem i "Domain Admins"
+
+- Nätverksutdelningar (SMB Shares): För varje avdelning har NTFS-arv inaktiverats (disable inheritance - Remove all inherited permissions). Där endast respektive avdelningsgrupp har tilldelats Modify-rättigheter på sin egen mapp.
+
+### 3.2 Lösenords- & kontoutlåsningspolicy (GPO - CIS Benchmarks)
+Via Group Policy Management (Default Domain Policy) har följande säkerhetskrav tvingats igenom för samtliga användare.
+
+- Lösenordslägnd          : Minst 14 tecken
+- Maximal lösenordsålder  : Lösenord måste bytas efter 90 Dagar
+
+#### Kontoutlåsning
+- Utlåsningströskel      : 5 Misslyckade försök
+- Utlåsningstid          : 15 Minuter
+- Återställningsräknare  : 15 Minuter
+- Adminstratörskonton utlåsnings är aktiverat
+
+### Adminstratörkonto policy
+Eftersom adminstratörkonton utgör en kritisk punkt så har vi infört en "Fine-Grained Password Policy". Denna policy konfigureras i Active Directory Adminstrative Centre och kopplats specifikt till gruppen (Domain Admins)
+
+#### Policyn
+- Minsta lösenordslängd   : 20 tecken
+- Lösenordshistorik       : 24 tidigare lösenord sparas
+- Maximal lösenordsålder  : 30 dagar
+- Kontoutlåsning          : Efter 3 misslyckade inloggningsförsök
+
+
+## 4. Sammanfattning av verifiering
+Samtliga konfigurationer har verifierats praktist i servermiljön:
+1. Nätverk & Portar: Kontrollerat med ss -tulpn och ufs status verbose på Linux servern
+2. Filrättigheter & ACL: kontrollerat med ls -l, getfacl och praktiska åtkomsttester med användarkonton från respektive avdelning.
+3. Backup & Integritet: Verifierat genom schemalagda backup, återställningstester samt hash-kontroll (sha256sum -c)
