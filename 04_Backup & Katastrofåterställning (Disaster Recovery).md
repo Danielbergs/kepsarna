@@ -69,7 +69,7 @@ Kontrollera att kataloger och filer är på plats med `ls -la /srv/samba/share/s
 
 
 ***Verifiera filernas integritet mot orginalet med hjälp av kontrollsumman av `sha256sum`.***
-
+```sudo sha256sum -c /mnt/backup/sst_backup_[datum].tar.gz.sha256```
 
 ## Runbook Windows
 
